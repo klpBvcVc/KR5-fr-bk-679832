@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "build:pages": "vite build --base=/KR5-fr-bk-679832/ && node pages.js"
   },
   "type": "module",
   "private": true,
