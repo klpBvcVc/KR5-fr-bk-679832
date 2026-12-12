@@ -18,12 +18,7 @@ export default function Filters({ filters, update, reset }) {
     return (
       <FormControl size="small">
         <InputLabel id={name}>{label}</InputLabel>
-        <Select
-          labelId={name}
-          label={label}
-          {...field(name)}
-          value={Object.hasOwn(options, filters[name]) ? filters[name] : ''}
-        >
+        <Select labelId={name} label={label} {...field(name)}>
           <MenuItem value="">{placeholder}</MenuItem>
           {Object.entries(options).map(([id, text]) => (
             <MenuItem key={id} value={id}>

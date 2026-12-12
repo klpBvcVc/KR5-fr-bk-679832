@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Alert, Button, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
-import OrderForm from './OrderForm';
+const OrderForm = lazy(() => import('./OrderForm'));
 export default function QuickOrder() {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
@@ -21,7 +21,9 @@ export default function QuickOrder() {
           {done ? (
             <Alert severity="success">Учебная заявка оформлена.</Alert>
           ) : (
-            <OrderForm quick onSuccess={() => setDone(true)} />
+            <Suspense fallback="Загружаем форму…">
+              <OrderForm quick onSuccess={() => setDone(true)} />
+            </Suspense>
           )}
         </DialogContent>
         <DialogActions>

@@ -3,12 +3,12 @@ import { emptyCart, getLines, getSummary, maxQuantity } from '../utils/cart';
 import useStoredState from '../hooks/useStoredState';
 const CartContext = createContext(null);
 export const useCart = () => useContext(CartContext);
+const validCart = (value) =>
+  typeof value.quantities === 'object' &&
+  value.quantities !== null &&
+  !Array.isArray(value.quantities);
 export default function CartProvider({ products, children }) {
-  const [cart, setCart, failed] = useStoredState(
-    'cart',
-    emptyCart,
-    (value) => typeof value.quantities === 'object' && value.quantities !== null,
-  );
+  const [cart, setCart, failed] = useStoredState('cart', emptyCart, validCart);
   const lines = getLines(products, cart.quantities);
   const summary = getSummary(lines, cart.promo);
   function change(id, quantity) {

@@ -16,7 +16,8 @@ export default function OrderForm({ quick = false, onSuccess }) {
   const [data, setData] = useState((!quick && draft) || blank);
   const [checked, setChecked] = useState(false);
   const [pending, setPending] = useState(false);
-  const errors = checked ? validate(data, quick) : {};
+  const validation = validate(data, quick);
+  const errors = checked ? validation : {};
   function update(name, value) {
     const next = { ...data, [name]: value };
     setData(next);
@@ -25,7 +26,7 @@ export default function OrderForm({ quick = false, onSuccess }) {
   function submit(e) {
     e.preventDefault();
     setChecked(true);
-    const first = Object.keys(validate(data, quick))[0];
+    const first = Object.keys(validation)[0];
     if (first) {
       e.currentTarget.elements.namedItem(first).focus();
       return;

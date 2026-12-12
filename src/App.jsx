@@ -2,16 +2,18 @@ import { ThemeProvider, CssBaseline, Button } from '@mui/material';
 import { makeTheme } from './theme/muiTheme';
 import useStoredState from './hooks/useStoredState';
 import { BrowserRouter, Route, Routes, Link, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import CatalogLoader from './components/CatalogLoader';
 import CartProvider from './components/CartProvider';
 import Header from './components/Header';
 import HomePage from './pages/HomePage';
-import CatalogPage from './pages/CatalogPage';
 import ProductPage from './pages/ProductPage';
-import CartPage from './pages/CartPage';
-import OrderPage from './pages/OrderPage';
 import { ContactsPage, SizesPage, NotFoundPage } from './pages/InfoPages';
+
+const CatalogPage = lazy(() => import('./pages/CatalogPage'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const OrderPage = lazy(() => import('./pages/OrderPage'));
+
 function Shop({ products, mode, toggle }) {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -25,16 +27,18 @@ function Shop({ products, mode, toggle }) {
       </a>
       <Header mode={mode} toggle={toggle} />
       <main id="main" tabIndex={-1} className="wrap">
-        <Routes>
-          <Route path="/" element={<HomePage products={products} />} />
-          <Route path="/catalog" element={<CatalogPage products={products} />} />
-          <Route path="/catalog/:productId" element={<ProductPage products={products} />} />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/order" element={<OrderPage />} />
-          <Route path="/contacts" element={<ContactsPage />} />
-          <Route path="/sizes" element={<SizesPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <Suspense fallback={<p role="status">Загружаем страницу…</p>}>
+          <Routes>
+            <Route path="/" element={<HomePage products={products} />} />
+            <Route path="/catalog" element={<CatalogPage products={products} />} />
+            <Route path="/catalog/:productId" element={<ProductPage products={products} />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/order" element={<OrderPage />} />
+            <Route path="/contacts" element={<ContactsPage />} />
+            <Route path="/sizes" element={<SizesPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </main>
       <footer>
         <div className="wrap bar">

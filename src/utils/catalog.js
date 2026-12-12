@@ -1,4 +1,4 @@
-export const defaults = { q: '', category: '', badge: '', stock: '', min: '', max: '', sort: '' };
+const defaults = { q: '', category: '', badge: '', stock: '', min: '', max: '', sort: '' };
 export const categories = { clothes: 'Одежда', shoes: 'Обувь' };
 export const badges = { sale: 'Распродажа', new: 'Новинки' };
 export const orders = {
@@ -27,4 +27,20 @@ export function selectProducts(products, filters) {
       (!max || p.price <= Number(max)),
   );
   return Object.hasOwn(compare, sort) ? result.sort(compare[sort]) : result;
+}
+
+export function readFilters(params) {
+  const values = { ...defaults, ...Object.fromEntries(params) };
+  for (const [key, choices] of Object.entries({
+    category: categories,
+    badge: badges,
+    sort: orders,
+  })) {
+    if (!Object.hasOwn(choices, values[key])) values[key] = '';
+  }
+  for (const key of ['min', 'max']) {
+    if (!Number.isFinite(Number(values[key])) || Number(values[key]) < 0) values[key] = '';
+  }
+  values.stock = values.stock === '1' ? '1' : '';
+  return values;
 }

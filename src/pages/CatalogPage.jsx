@@ -1,12 +1,12 @@
 import { useSearchParams } from 'react-router-dom';
-import { defaults, selectProducts } from '../utils/catalog';
+import { readFilters, selectProducts } from '../utils/catalog';
 import Filters from '../components/Filters';
 import ProductGrid from '../components/ProductGrid';
 import { COMPARE_IDS, COMPARE_ROWS } from '../data/shop';
 import Table from '../components/Table';
 export default function CatalogPage({ products }) {
   const [params, setParams] = useSearchParams();
-  const filters = { ...defaults, ...Object.fromEntries(params) };
+  const filters = readFilters(params);
   function update(key, value) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);

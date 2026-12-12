@@ -1,17 +1,8 @@
 import { useState } from 'react';
-import {
-  Button,
-  TextField,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Alert,
-} from '@mui/material';
-import { eligible, normalizeCode, getSummary } from '../utils/cart';
-import { money } from '../utils/format';
+import { Button, TextField, Alert } from '@mui/material';
+import { eligible, normalizeCode, itemRates } from '../utils/cart';
 import { useCart } from './CartProvider';
-import ProductImage from './ProductImage';
+import PromoDialog from './PromoDialog';
 
 export default function PromoForm() {
   const { lines, promo, apply } = useCart();
@@ -26,7 +17,7 @@ export default function PromoForm() {
   }
   function request(code) {
     setError('');
-    if (code === '2026' || code === 'BOOTS15') {
+    if (Object.hasOwn(itemRates, code)) {
       if (!eligible(lines, code).length) {
         setError('Для BOOTS15 добавьте ботинки челси или ботинки на шнуровке.');
         return;
@@ -76,44 +67,7 @@ export default function PromoForm() {
           </Button>
         </div>
       )}
-      <Dialog open={!!choice} onClose={() => setChoice(null)} fullWidth maxWidth="xs">
-        <DialogTitle>Выберите товар для скидки</DialogTitle>
-        <DialogContent>
-          <p>Скидка {choice?.code === '2026' ? '26' : '15'}% действует на одну единицу.</p>
-          {choice &&
-            eligible(lines, choice.code).map(({ product }) => {
-              const { id, title, price } = product;
-              const { discount } = getSummary(lines, { code: choice.code, id });
-              return (
-                <button
-                  className="choice"
-                  key={id}
-                  aria-pressed={choice.id === id}
-                  onClick={() => setChoice({ ...choice, id })}
-                >
-                  <ProductImage product={product} />
-                  <span>
-                    {title}
-                    <br />
-                    <s>{money(price)}</s> <strong>{money(price - discount)}</strong>
-                    <br />
-                    Скидка {money(discount)}
-                  </span>
-                </button>
-              );
-            })}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setChoice(null)}>Отмена</Button>
-          <Button
-            variant="contained"
-            disabled={!choice?.id}
-            onClick={() => save(choice.code, choice.id)}
-          >
-            Подтвердить
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {choice && <PromoDialog lines={lines} choice={choice} setChoice={setChoice} save={save} />}
     </>
   );
 }
