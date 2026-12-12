@@ -1,0 +1,50 @@
+import { Link, useLocation, useParams } from 'react-router-dom';
+import ProductGrid from '../components/ProductGrid';
+import ProductImage from '../components/ProductImage';
+import AddButton from '../components/AddButton';
+import Table from '../components/Table';
+import { money } from '../utils/format';
+import { SIZE_TABLES } from '../data/shop';
+export default function ProductPage({ products }) {
+  const { productId } = useParams();
+  const { state } = useLocation();
+  const product = products.find((p) => p.id === productId);
+  if (!product)
+    return (
+      <>
+        <h1>Товар не найден</h1>
+        <Link to="/catalog">В каталог</Link>
+      </>
+    );
+  const related = products.filter((p) => product.related.includes(p.id));
+  return (
+    <>
+      <Link className="back" to={state?.catalog || '/catalog'}>
+        Вернуться в каталог
+      </Link>
+      <div className="columns product">
+        <ProductImage large product={product} />
+        <div>
+          <h1>{product.title}</h1>
+          <p className="price">{money(product.price)}</p>
+          <p>{product.description}</p>
+          <AddButton product={product} />
+          <details>
+            <summary>Характеристики</summary>
+            <Table rows={product.specs} caption={product.specsCaption} />
+          </details>
+          <details>
+            <summary>Как выбрать размер</summary>
+            <Table {...SIZE_TABLES[product.sizes]} />
+          </details>
+        </div>
+      </div>
+      {related.length > 0 && (
+        <section>
+          <h2>Смотрите также</h2>
+          <ProductGrid products={related} />
+        </section>
+      )}
+    </>
+  );
+}

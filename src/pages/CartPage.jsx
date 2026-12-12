@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useCart } from '../components/CartProvider';
 import PromoForm from '../components/PromoForm';
 import Totals from '../components/Totals';
@@ -11,7 +12,9 @@ export default function CartPage() {
       <h1>Корзина</h1>
       {failed && <p role="alert">Корзина сохранится только до обновления страницы.</p>}
       {!lines.length ? (
-        <p>В корзине пока пусто.</p>
+        <p>
+          В корзине пока пусто. <Link to="/catalog">В каталог</Link>
+        </p>
       ) : (
         <div className="columns">
           <div>
@@ -37,6 +40,7 @@ export default function CartPage() {
           <aside>
             <PromoForm />
             <Totals />
+            <Link to="/order">Оформить заказ</Link>
           </aside>
         </div>
       )}
