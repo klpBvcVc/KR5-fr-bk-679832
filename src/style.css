@@ -40,3 +40,22 @@ header {
 main {
   padding-bottom: 64px;
 }
+input,
+select,
+button {
+  font: inherit;
+  padding: 8px;
+}
+button {
+  cursor: pointer;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.filters label:not(:has([type='checkbox'])) {
+  display: grid;
+  gap: 4px;
+}

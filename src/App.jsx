@@ -1,5 +1,5 @@
 import { products } from './data/products';
-import ProductGrid from './components/ProductGrid';
+import CatalogPage from './pages/CatalogPage';
 export default function App() {
   return (
     <>
@@ -7,8 +7,7 @@ export default function App() {
         <strong>ShopProject</strong>
       </header>
       <main className="wrap">
-        <h1>Каталог</h1>
-        <ProductGrid products={products} />
+        <CatalogPage products={products} />
       </main>
     </>
   );
