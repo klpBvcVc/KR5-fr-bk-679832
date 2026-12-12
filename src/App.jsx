@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes, Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { products } from './data/products';
+import CatalogLoader from './components/CatalogLoader';
 import CartProvider from './components/CartProvider';
 import Header from './components/Header';
 import HomePage from './pages/HomePage';
@@ -9,7 +9,7 @@ import ProductPage from './pages/ProductPage';
 import CartPage from './pages/CartPage';
 import OrderPage from './pages/OrderPage';
 import { ContactsPage, SizesPage, NotFoundPage } from './pages/InfoPages';
-function Shop() {
+function Shop({ products }) {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -47,7 +47,7 @@ function Shop() {
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <Shop />
+      <CatalogLoader>{(products) => <Shop products={products} />}</CatalogLoader>
     </BrowserRouter>
   );
 }

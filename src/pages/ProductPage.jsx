@@ -1,3 +1,4 @@
+import { getProductById } from '../api/productsApi';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import ProductGrid from '../components/ProductGrid';
 import ProductImage from '../components/ProductImage';
@@ -8,7 +9,7 @@ import { SIZE_TABLES } from '../data/shop';
 export default function ProductPage({ products }) {
   const { productId } = useParams();
   const { state } = useLocation();
-  const product = products.find((p) => p.id === productId);
+  const product = getProductById(productId);
   if (!product)
     return (
       <>
