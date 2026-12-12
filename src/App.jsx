@@ -1,3 +1,6 @@
+import { ThemeProvider, CssBaseline, Button } from '@mui/material';
+import { makeTheme } from './theme/muiTheme';
+import useStoredState from './hooks/useStoredState';
 import { BrowserRouter, Route, Routes, Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import CatalogLoader from './components/CatalogLoader';
@@ -9,7 +12,7 @@ import ProductPage from './pages/ProductPage';
 import CartPage from './pages/CartPage';
 import OrderPage from './pages/OrderPage';
 import { ContactsPage, SizesPage, NotFoundPage } from './pages/InfoPages';
-function Shop({ products }) {
+function Shop({ products, mode, toggle }) {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -20,7 +23,7 @@ function Shop({ products }) {
       <a className="skip" href="#main">
         К содержимому
       </a>
-      <Header />
+      <Header mode={mode} toggle={toggle} />
       <main id="main" tabIndex={-1} className="wrap">
         <Routes>
           <Route path="/" element={<HomePage products={products} />} />
@@ -38,16 +41,34 @@ function Shop({ products }) {
           <span>© 2026 ShopProject</span>
           <Link to="/sizes">Таблицы размеров</Link>
           <Link to="/contacts">Контакты</Link>
-          <button onClick={() => window.scrollTo(0, 0)}>Наверх</button>
+          <Button onClick={() => window.scrollTo(0, 0)}>Наверх</Button>
         </div>
       </footer>
     </CartProvider>
   );
 }
 export default function App() {
+  const [mode, setMode] = useStoredState(
+    'theme',
+    matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+    (v) => ['light', 'dark'].includes(v),
+  );
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <CatalogLoader>{(products) => <Shop products={products} />}</CatalogLoader>
-    </BrowserRouter>
+    <ThemeProvider theme={makeTheme(mode)}>
+      <CssBaseline />
+      <div className="shop" data-mode={mode}>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
+          <CatalogLoader>
+            {(products) => (
+              <Shop
+                products={products}
+                mode={mode}
+                toggle={() => setMode(mode === 'dark' ? 'light' : 'dark')}
+              />
+            )}
+          </CatalogLoader>
+        </BrowserRouter>
+      </div>
+    </ThemeProvider>
   );
 }

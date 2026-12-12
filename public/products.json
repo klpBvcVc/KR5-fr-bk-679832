@@ -52,7 +52,8 @@
       "sweater",
       "hoodie"
     ],
-    "number": 1
+    "number": 1,
+    "rating": 4.8
   },
   {
     "id": "jacket",
@@ -108,7 +109,8 @@
       "jeans",
       "puffer"
     ],
-    "number": 2
+    "number": 2,
+    "rating": 4.7
   },
   {
     "id": "hoodie",
@@ -163,7 +165,8 @@
       "sweater",
       "jeans"
     ],
-    "number": 3
+    "number": 3,
+    "rating": 4.9
   },
   {
     "id": "tshirt",
@@ -215,7 +218,8 @@
     ],
     "sizes": "top",
     "related": [],
-    "number": 4
+    "number": 4,
+    "rating": 4.6
   },
   {
     "id": "sweater",
@@ -270,7 +274,8 @@
       "hoodie",
       "jeans"
     ],
-    "number": 5
+    "number": 5,
+    "rating": 4.9
   },
   {
     "id": "coat",
@@ -326,7 +331,8 @@
       "jacket",
       "jeans"
     ],
-    "number": 6
+    "number": 6,
+    "rating": 4.8
   },
   {
     "id": "puffer",
@@ -382,7 +388,8 @@
       "jacket",
       "jeans"
     ],
-    "number": 7
+    "number": 7,
+    "rating": 4.7
   },
   {
     "id": "chelsea-boots",
@@ -437,7 +444,8 @@
       "lace-boots",
       "running"
     ],
-    "number": 8
+    "number": 8,
+    "rating": 4.9
   },
   {
     "id": "lace-boots",
@@ -492,7 +500,8 @@
       "chelsea-boots",
       "running"
     ],
-    "number": 9
+    "number": 9,
+    "rating": 4.8
   },
   {
     "id": "rain-boots",
@@ -546,7 +555,8 @@
     "related": [
       "canvas-sneakers"
     ],
-    "number": 10
+    "number": 10,
+    "rating": 4.5
   },
   {
     "id": "canvas-sneakers",
@@ -600,7 +610,8 @@
     "related": [
       "rain-boots"
     ],
-    "number": 11
+    "number": 11,
+    "rating": 4.6
   },
   {
     "id": "running",
@@ -655,6 +666,7 @@
       "chelsea-boots",
       "rain-boots"
     ],
-    "number": 12
+    "number": 12,
+    "rating": 4.7
   }
 ]

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 export default function useStoredState(name, initial, valid = () => true) {
   const key = 'shopproject.kr5.' + name;
   const [value, setValue] = useState(() => {
@@ -11,14 +11,19 @@ export default function useStoredState(name, initial, valid = () => true) {
     return initial;
   });
   const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    try {
-      if (value == null) localStorage.removeItem(key);
-      else localStorage.setItem(key, JSON.stringify(value));
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
-  }, [key, value]);
-  return [value, setValue, failed];
+  // Сохраняем сразу: после отправки форма исчезнет до следующего эффекта.
+  const save = useCallback(
+    (next) => {
+      setValue(next);
+      try {
+        if (next == null) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(next));
+        setFailed(false);
+      } catch {
+        setFailed(true);
+      }
+    },
+    [key],
+  );
+  return [value, save, failed];
 }

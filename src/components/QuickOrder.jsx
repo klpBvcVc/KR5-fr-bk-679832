@@ -1,27 +1,33 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { Alert, Button, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import OrderForm from './OrderForm';
 export default function QuickOrder() {
-  const ref = useRef(null);
+  const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
   return (
     <>
-      <button
+      <Button
+        variant="contained"
         onClick={() => {
           setDone(false);
-          ref.current.showModal();
+          setOpen(true);
         }}
       >
         Быстрый заказ
-      </button>
-      <dialog ref={ref} aria-label="Быстрый заказ">
-        <h2>Быстрый заказ</h2>
-        {done ? (
-          <p role="status">Учебная заявка оформлена.</p>
-        ) : (
-          <OrderForm quick onSuccess={() => setDone(true)} />
-        )}
-        <button onClick={() => ref.current.close()}>Закрыть</button>
-      </dialog>
+      </Button>
+      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle>Быстрый заказ</DialogTitle>
+        <DialogContent sx={{ '& form': { pt: 1 } }}>
+          {done ? (
+            <Alert severity="success">Учебная заявка оформлена.</Alert>
+          ) : (
+            <OrderForm quick onSuccess={() => setDone(true)} />
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)}>Закрыть</Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Button, TextField, Stack, FormControlLabel, Checkbox, Alert } from '@mui/material';
 import { blank, validate } from '../utils/validation';
 import useStoredState from '../hooks/useStoredState';
-const fields = {
-  name: 'Имя',
-  phone: 'Телефон',
-  email: 'Электронная почта',
-  comment: 'Комментарий',
-};
+const fields = [
+  ['name', 'Имя', 'text'],
+  ['phone', 'Телефон', 'tel'],
+  ['email', 'Электронная почта', 'email'],
+  ['comment', 'Комментарий', 'text'],
+];
+
 export default function OrderForm({ quick = false, onSuccess }) {
   const [draft, setDraft, failed] = useStoredState('draft', null, (v) =>
     Object.keys(blank).every((key) => typeof v[key] === 'string'),
@@ -20,7 +22,7 @@ export default function OrderForm({ quick = false, onSuccess }) {
     setData(next);
     if (!quick && draft) setDraft({ ...next, agree: false });
   }
-  async function submit(e) {
+  function submit(e) {
     e.preventDefault();
     setChecked(true);
     const first = Object.keys(validate(data, quick))[0];
@@ -29,49 +31,60 @@ export default function OrderForm({ quick = false, onSuccess }) {
       return;
     }
     setPending(true);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    if (!quick) setDraft(null);
-    onSuccess();
   }
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => {
+      if (!quick) setDraft(null);
+      onSuccess();
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [pending, quick, onSuccess, setDraft]);
   return (
-    <form onSubmit={submit} noValidate className="order">
-      {Object.entries(fields)
-        .filter(([key]) => !quick || ['name', 'phone'].includes(key))
-        .map(([key, title]) => (
-          <label key={key}>
-            {title}
-            <input
-              name={key}
-              value={data[key]}
-              disabled={pending}
-              onChange={(e) => update(key, e.target.value)}
-            />
-            {errors[key] && <small role="alert">{errors[key]}</small>}
-          </label>
-        ))}
-      <label>
-        <input
-          name="agree"
-          type="checkbox"
-          checked={!!data.agree}
-          onChange={(e) => update('agree', e.target.checked)}
-        />{' '}
-        Согласен на обработку данных
-      </label>
-      {errors.agree && <small role="alert">{errors.agree}</small>}
+    <Stack component="form" onSubmit={submit} noValidate spacing={2.25}>
+      {(quick ? fields.slice(0, 2) : fields).map(([key, title, type]) => (
+        <TextField
+          key={key}
+          label={title}
+          name={key}
+          type={type}
+          required={key !== 'comment'}
+          multiline={key === 'comment'}
+          minRows={key === 'comment' ? 2 : undefined}
+          value={data[key]}
+          disabled={pending}
+          onChange={(e) => update(key, e.target.value)}
+          error={!!errors[key]}
+          helperText={errors[key]}
+        />
+      ))}
+      <FormControlLabel
+        control={
+          <Checkbox
+            disabled={pending}
+            name="agree"
+            checked={!!data.agree}
+            onChange={(e) => update('agree', e.target.checked)}
+          />
+        }
+        label="Согласен на обработку данных"
+      />
+      {errors.agree && <Alert severity="error">{errors.agree}</Alert>}
       {!quick && (
-        <>
-          <label>
-            <input
-              type="checkbox"
-              checked={!!draft}
-              onChange={(e) => setDraft(e.target.checked ? { ...data, agree: false } : null)}
-            />{' '}
-            Сохранить черновик на этом устройстве
-          </label>
+        <div>
+          <FormControlLabel
+            control={
+              <Checkbox
+                disabled={pending}
+                checked={!!draft}
+                onChange={(e) => setDraft(e.target.checked ? { ...data, agree: false } : null)}
+              />
+            }
+            label="Сохранить черновик на этом устройстве"
+          />
           {draft && (
-            <button
-              type="button"
+            <Button
+              disabled={pending}
               onClick={() => {
                 setDraft(null);
                 setData(blank);
@@ -79,12 +92,15 @@ export default function OrderForm({ quick = false, onSuccess }) {
               }}
             >
               Очистить черновик
-            </button>
+            </Button>
           )}
-          {failed && <p>Черновик сохранить не удалось.</p>}
-        </>
+          {failed && <Alert severity="warning">Черновик сохранить не удалось.</Alert>}
+        </div>
       )}
-      <button disabled={pending}>{pending ? 'Отправляем…' : 'Оформить заявку'}</button>
-    </form>
+      <small>Учебная заявка. Данные не отправляются, оплата не требуется.</small>
+      <Button variant="contained" type="submit" disabled={pending}>
+        {pending ? 'Отправляем…' : 'Оформить заявку'}
+      </Button>
+    </Stack>
   );
 }

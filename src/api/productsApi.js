@@ -17,6 +17,7 @@ function isProduct(p) {
     typeof p.title === 'string' &&
     Number.isInteger(p.price) &&
     p.price >= 0 &&
+    Number.isFinite(p.rating) &&
     typeof p.image === 'string' &&
     Array.isArray(p.related) &&
     Array.isArray(p.specs) &&

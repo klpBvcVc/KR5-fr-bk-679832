@@ -1,3 +1,5 @@
+import { Alert } from '@mui/material';
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useCart } from '../components/CartProvider';
 import OrderForm from '../components/OrderForm';
@@ -9,9 +11,13 @@ export default function OrderPage() {
     <>
       <h1>Оформление заказа</h1>
       {done ? (
-        <p role="status">Учебная заявка оформлена.</p>
+        <Alert severity="success">
+          Учебная заявка оформлена. <Link to="/catalog">Вернуться в каталог</Link>
+        </Alert>
       ) : !lines.length ? (
-        <p>Добавьте товары из каталога.</p>
+        <p>
+          Добавьте товары <Link to="/catalog">из каталога</Link>.
+        </p>
       ) : (
         <div className="columns">
           <OrderForm

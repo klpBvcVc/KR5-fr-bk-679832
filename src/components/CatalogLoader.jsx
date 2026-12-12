@@ -1,3 +1,4 @@
+import { Button, CircularProgress } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { getProducts } from '../api/productsApi';
 export default function CatalogLoader({ children }) {
@@ -23,20 +24,21 @@ export default function CatalogLoader({ children }) {
       <main className="wrap">
         <h1>Каталог недоступен</h1>
         <p role="alert">{error}</p>
-        <button
+        <Button
+          variant="contained"
           onClick={() => {
             setError('');
             setAttempt(attempt + 1);
           }}
         >
           Попробовать снова
-        </button>
+        </Button>
       </main>
     );
   if (!products)
     return (
       <p className="wrap" role="status">
-        Загружаем товары…
+        <CircularProgress size={20} /> Загружаем товары…
       </p>
     );
   return children(products);

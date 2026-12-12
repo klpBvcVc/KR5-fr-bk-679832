@@ -1,3 +1,5 @@
+import { Star } from 'lucide-react';
+import { categories } from '../utils/catalog';
 import { getProductById } from '../api/productsApi';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import ProductGrid from '../components/ProductGrid';
@@ -26,7 +28,15 @@ export default function ProductPage({ products }) {
       <div className="columns product">
         <ProductImage large product={product} />
         <div>
+          <p className="product-meta">
+            {categories[product.category]}{' '}
+            <span>
+              <Star size={16} fill="currentColor" />
+              {product.rating.toLocaleString('ru-RU')} из 5
+            </span>
+          </p>
           <h1>{product.title}</h1>
+          <p className="hint">{product.isAvailable ? 'В наличии' : 'Нет в наличии'}</p>
           <p className="price">{money(product.price)}</p>
           <p>{product.description}</p>
           <AddButton product={product} />

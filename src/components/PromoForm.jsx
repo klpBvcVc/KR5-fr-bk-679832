@@ -1,27 +1,37 @@
-import { useState, useRef } from 'react';
-import { eligible, normalizeCode } from '../utils/cart';
+import { useState } from 'react';
+import {
+  Button,
+  TextField,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Alert,
+} from '@mui/material';
+import { eligible, normalizeCode, getSummary } from '../utils/cart';
 import { money } from '../utils/format';
 import { useCart } from './CartProvider';
+import ProductImage from './ProductImage';
+
 export default function PromoForm() {
   const { lines, promo, apply } = useCart();
   const [input, setInput] = useState('');
-  const [message, setMessage] = useState('');
-  const [choice, setChoice] = useState('');
-  const dialog = useRef(null);
+  const [error, setError] = useState('');
+  const [choice, setChoice] = useState(null);
   function save(code, id) {
-    const error = apply({ code, id });
-    setMessage(error || 'Промокод применён.');
-    if (!error) setInput('');
-    dialog.current.close();
+    const message = apply({ code, id });
+    setError(message);
+    if (!message) setInput('');
+    setChoice(null);
   }
   function request(code) {
+    setError('');
     if (code === '2026' || code === 'BOOTS15') {
       if (!eligible(lines, code).length) {
-        setMessage('Для BOOTS15 добавьте ботинки челси или ботинки на шнуровке.');
+        setError('Для BOOTS15 добавьте ботинки челси или ботинки на шнуровке.');
         return;
       }
-      setChoice(code);
-      dialog.current.showModal();
+      setChoice({ code, id: promo?.code === code ? promo.id : null });
     } else save(code);
   }
   return (
@@ -33,36 +43,77 @@ export default function PromoForm() {
           request(normalizeCode(input));
         }}
       >
-        <label>
-          Промокод
-          <input value={input} onChange={(e) => setInput(e.target.value)} />
-        </label>
-        <button disabled={!input.trim()}>Применить</button>
+        <TextField
+          label="Промокод"
+          size="small"
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value);
+            setError('');
+          }}
+        />
+        <Button type="submit" variant="outlined" disabled={!input.trim()}>
+          Применить
+        </Button>
       </form>
+      {error && <Alert severity="error">{error}</Alert>}
       {promo && (
-        <div>
-          {promo.code}{' '}
-          {promo.id && <button onClick={() => request(promo.code)}>Изменить выбор</button>}{' '}
-          <button
+        <div className="applied">
+          <span role="status">{promo.code} применён</span>
+          {promo.id && (
+            <Button size="small" onClick={() => request(promo.code)}>
+              Изменить выбор
+            </Button>
+          )}
+          <Button
+            size="small"
             onClick={() => {
               apply(null);
-              setMessage('Скидка снята.');
+              setError('');
             }}
           >
             Снять
-          </button>
+          </Button>
         </div>
       )}
-      <p role="status">{message}</p>
-      <dialog ref={dialog} aria-labelledby="choose">
-        <h2 id="choose">Выберите товар для скидки</h2>
-        {eligible(lines, choice).map(({ product }) => (
-          <button key={product.id} onClick={() => save(choice, product.id)}>
-            {product.title} · {money(product.price)}
-          </button>
-        ))}
-        <button onClick={() => dialog.current.close()}>Отмена</button>
-      </dialog>
+      <Dialog open={!!choice} onClose={() => setChoice(null)} fullWidth maxWidth="xs">
+        <DialogTitle>Выберите товар для скидки</DialogTitle>
+        <DialogContent>
+          <p>Скидка {choice?.code === '2026' ? '26' : '15'}% действует на одну единицу.</p>
+          {choice &&
+            eligible(lines, choice.code).map(({ product }) => {
+              const { id, title, price } = product;
+              const { discount } = getSummary(lines, { code: choice.code, id });
+              return (
+                <button
+                  className="choice"
+                  key={id}
+                  aria-pressed={choice.id === id}
+                  onClick={() => setChoice({ ...choice, id })}
+                >
+                  <ProductImage product={product} />
+                  <span>
+                    {title}
+                    <br />
+                    <s>{money(price)}</s> <strong>{money(price - discount)}</strong>
+                    <br />
+                    Скидка {money(discount)}
+                  </span>
+                </button>
+              );
+            })}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setChoice(null)}>Отмена</Button>
+          <Button
+            variant="contained"
+            disabled={!choice?.id}
+            onClick={() => save(choice.code, choice.id)}
+          >
+            Подтвердить
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }
