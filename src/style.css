@@ -59,3 +59,32 @@ button {
   display: grid;
   gap: 4px;
 }
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+  gap: 32px;
+}
+.line,
+.totals p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.line img {
+  width: 80px;
+}
+.order,
+.order label:not(:has([type='checkbox'])) {
+  display: grid;
+  gap: 12px;
+}
+small {
+  color: #b00020;
+}
+@media (max-width: 850px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
